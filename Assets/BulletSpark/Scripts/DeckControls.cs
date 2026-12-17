@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using FingerTouch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 namespace BulletSpark
 {
@@ -75,49 +76,50 @@ namespace BulletSpark
             }
 
             bool moving = false, looking = false, firing = false, touched = false;
-            var screen = Touchscreen.current;
-            if (screen != null)
+            // Clear ended owners first: one thumb can lift and land on the same frame.
+            foreach (var touch in FingerTouch.activeTouches)
             {
-                foreach (var touch in screen.touches)
-                {
-                    bool began = touch.press.wasPressedThisFrame;
-                    if (!began && !touch.press.isPressed) continue;
-                    touched = TouchMode = true;
-                    Vector2 p = touch.position.ReadValue();
-                    if (!playing)
-                    {
-                        if (began) return frame.Tap(p);
-                        continue;
-                    }
-                    int id = touch.touchId.ReadValue();
-                    if (began)
-                    {
-                        if (frame.Pause.Contains(p)) return Command.Pause;
-                        if (frame.InFire(p) && fireId < 0) fireId = id;
-                        else if (p.x < frame.Safe.center.x && moveId < 0)
-                        {
-                            moveId = id;
-                            Anchor = p;
-                        }
-                        else if (p.x >= frame.Safe.center.x && lookId < 0) lookId = id;
-                    }
-                    if (id == moveId)
-                    {
-                        moving = true;
-                        Movement = Vector2.ClampMagnitude((p - Anchor)/(frame.Unit*72), 1);
-                    }
-                    if (id == lookId || id == fireId)
-                    {
-                        if (id == fireId) firing = Firing = true;
-                        else looking = true;
-                        if (!began) Look += touch.delta.ReadValue() * (.165f/frame.Unit);
-                    }
-                }
+                if (!touch.inProgress || touch.began) continue;
+                moving |= touch.touchId == moveId;
+                looking |= touch.touchId == lookId;
+                firing |= touch.touchId == fireId;
             }
             if (!moving) moveId = -1;
             if (!looking) lookId = -1;
             if (!firing) fireId = -1;
-
+            foreach (var touch in FingerTouch.activeTouches)
+            {
+                bool began = touch.began;
+                if (!touch.inProgress) continue;
+                touched = TouchMode = true;
+                Vector2 p = touch.screenPosition;
+                if (!playing)
+                {
+                    if (began) return frame.Tap(p);
+                    continue;
+                }
+                int id = touch.touchId;
+                if (began)
+                {
+                    if (frame.Pause.Contains(p)) return Command.Pause;
+                    if (frame.InFire(p) && fireId < 0) fireId = id;
+                    else if (p.x < frame.Safe.center.x && moveId < 0)
+                    {
+                        moveId = id;
+                        Anchor = p;
+                    }
+                    else if (p.x >= frame.Safe.center.x && lookId < 0) lookId = id;
+                }
+                if (id == moveId)
+                {
+                    Movement = Vector2.ClampMagnitude((p - Anchor)/(frame.Unit*72), 1);
+                }
+                if (id == lookId || id == fireId)
+                {
+                    if (id == fireId) Firing = true;
+                    if (!began) Look += touch.delta * (.165f/frame.Unit);
+                }
+            }
             if (!touched && mouse != null)
             {
                 if (mouse.leftButton.wasPressedThisFrame) TouchMode = false;
