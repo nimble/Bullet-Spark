@@ -5,12 +5,12 @@ using FingerTouch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 namespace BulletSpark
 {
     internal enum Phase { Title, Playing, Paused, Result }
-    internal enum Command { None, Play, Pause, Sound, Slower, Faster }
+    internal enum Command { None, Play, Pause, Sound, Slower, Faster, FireDrag }
 
     // Pixels, bottom left origin. Both input and drawing use the same safe frame.
     internal readonly struct Frame
     {
-        public readonly Rect Safe, Pause, Play, Minus, Plus, Sound;
+        public readonly Rect Safe, Pause, Play, Minus, Plus, Sound, FireDrag;
         public readonly float Unit;
         public readonly Vector2 Stick, Fire;
         public Frame(Rect safe)
@@ -22,9 +22,10 @@ namespace BulletSpark
             Pause = new Rect(safe.xMax - 110*u, safe.yMax - 102*u, 94*u, 88*u);
             float x = safe.xMin + 70*u, y = safe.center.y;
             Play = new Rect(x,y-148*u,414*u,84*u);
-            Minus = new Rect(x,y-255*u,77*u,76*u);
-            Plus = new Rect(x+185*u,y-255*u,77*u,76*u);
-            Sound = new Rect(x+277*u,y-255*u,137*u,76*u);
+            Minus = new Rect(x,y-226*u,77*u,66*u);
+            Plus = new Rect(x+185*u,y-226*u,77*u,66*u);
+            Sound = new Rect(x+277*u,y-226*u,137*u,66*u);
+            FireDrag = new Rect(x,y-311*u,414*u,70*u);
         }
         public bool InFire(Vector2 p) => (Fire-p).sqrMagnitude <= 94*94*Unit*Unit;
         public Command Tap(Vector2 p)
@@ -33,6 +34,7 @@ namespace BulletSpark
             if (Minus.Contains(p)) return Command.Slower;
             if (Plus.Contains(p)) return Command.Faster;
             if (Sound.Contains(p)) return Command.Sound;
+            if (FireDrag.Contains(p)) return Command.FireDrag;
             return Command.None;
         }
     }
@@ -56,7 +58,7 @@ namespace BulletSpark
             Movement = Look = Vector2.zero;
         }
 
-        public Command Read(Frame frame, bool playing)
+        public Command Read(Frame frame, bool playing, bool fireDragLooks = true)
         {
             Movement = Look = Vector2.zero;
             Firing = false;
@@ -114,11 +116,11 @@ namespace BulletSpark
                 {
                     Movement = Vector2.ClampMagnitude((p - Anchor)/(frame.Unit*72), 1);
                 }
-                if (id == lookId || id == fireId)
-                {
-                    if (id == fireId) Firing = true;
-                    if (!began) Look += touch.delta * (.165f/frame.Unit);
-                }
+                bool ownsFire = id == fireId;
+                if (ownsFire) Firing = true;
+                // Fixed filters only the FIRE finger. A separate look touch still steers.
+                if (!began && (id == lookId || (ownsFire && fireDragLooks)))
+                    Look += touch.delta * (.165f/frame.Unit);
             }
             if (!touched && mouse != null)
             {

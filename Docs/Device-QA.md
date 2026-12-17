@@ -26,6 +26,7 @@ The [player settings](../ProjectSettings/ProjectSettings.asset) target Android A
 
 - [ ] Launch in airplane mode. Rotate between both landscape orientations. Confirm the HUD and controls stay clear of notches and home indicators.
 - [ ] Move and drag **FIRE** simultaneously. Lift each thumb separately, then swap the order. Neither movement nor pulses should stick.
+- [ ] With **FIRE DRAG: LOOK**, drag the FIRE button and confirm the camera turns while pulsing. Switch to **FIXED** from the pause screen. Confirm FIRE still pulses without moving the camera, a separate right-side swipe still looks, and a quick release and re-press doesn't leave FIRE stuck. Relaunch to check Fixed is saved, then switch back to Look. Desktop mouse aim should work in both modes.
 - [ ] Walk into walls and around corners. Check for clipping, getting stuck or leaving the arena.
 - [ ] Break a drone in three hits, then another within four seconds. Expect 300 total points. Wait over four seconds and check the next drone earns 100. Confirm charge and shield recover as described in the [controls](../README.md#controls).
 - [ ] Pause mid-round. Wait ten seconds. Confirm the clock and shield stay put, adjust audio and sensitivity, then resume. Repeat with the app backgrounded during a two-thumb gesture.

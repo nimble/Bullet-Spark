@@ -54,7 +54,7 @@ namespace BulletSpark
         }
 
         public void Paint(Frame f, Phase phase, RunState run, DeckControls input, int best,
-            int sensitivity, bool sound, float hit, float hurt, int points, float popup)
+            int sensitivity, bool sound, bool fireDragLooks, float hit, float hurt, int points, float popup)
         {
             if (Event.current.type != EventType.Repaint) return;
             if (style == null)
@@ -62,11 +62,11 @@ namespace BulletSpark
             u = f.Unit;
             var old = GUI.color;
             if (phase == Phase.Playing) Game(f,run,input,hit,hurt,points,popup);
-            else Menu(f,phase,run,best,sensitivity,sound,input.TouchMode);
+            else Menu(f,phase,run,best,sensitivity,sound,input.TouchMode,fireDragLooks);
             GUI.color = old;
         }
 
-        void Menu(Frame f, Phase phase, RunState run, int best, int sens, bool sound, bool touch)
+        void Menu(Frame f, Phase phase, RunState run, int best, int sens, bool sound, bool touch, bool fireDragLooks)
         {
             float x = f.Play.x, y = f.Safe.center.y;
             Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.02f,.07f,.15f,.22f));
@@ -95,8 +95,13 @@ namespace BulletSpark
             Fill(f.Minus,Slate); Fill(f.Plus,Slate); Fill(f.Sound,Slate);
             Label(f.Minus,"-",38,White); Label(f.Plus,"+",35,White);
             Label(f.Sound,sound ? "SFX ON" : "SFX OFF",22,sound ? Cyan : Pale);
-            Label(new Rect(f.Minus.xMax,f.Minus.y+34*u,108*u,33*u),"LOOK",16,Pale);
+            Label(new Rect(f.Minus.xMax,f.Minus.y+32*u,108*u,33*u),"LOOK",16,Pale);
             Label(new Rect(f.Minus.xMax,f.Minus.y+5*u,108*u,38*u),sens.ToString()+"%",23,White);
+            Fill(f.FireDrag,Slate);
+            Label(new Rect(f.FireDrag.x+20*u,f.FireDrag.y,213*u,f.FireDrag.height),"FIRE DRAG",21,Pale,true);
+            var dragChoice = new Rect(f.FireDrag.xMax-141*u,f.FireDrag.y+10*u,131*u,f.FireDrag.height-20*u);
+            Fill(dragChoice,fireDragLooks ? Cyan : Amber);
+            Label(dragChoice,fireDragLooks ? "LOOK" : "FIXED",22,Navy);
             float guide = f.Safe.width-(x-f.Safe.x)-502*u;
             Rect hint = new Rect(x+487*u,f.Safe.y+31*u,guide,66*u);
             Fill(hint,Navy);

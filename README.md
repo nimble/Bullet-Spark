@@ -17,11 +17,11 @@ This is a single-player, offline Unity prototype with one arena. No multiplayer 
 | --- | --- | --- |
 | Move | Drag on the left | W A S D |
 | Look | Drag on the right | Mouse |
-| Pulse | Hold **FIRE**. Drag while holding to keep looking. | Hold left mouse button |
+| Pulse | Hold **FIRE**. Drag while holding to look by default. | Hold left mouse button |
 | Pause | Tap the pause button | Esc |
 | Start, resume or retry | Tap **START RUN**, **RESUME** or **RETRY** | Enter |
 
-Use **LOOK − / +** for camera sensitivity and **SFX** to toggle sound on the title or pause screen.
+Use **LOOK − / +** for camera sensitivity and **SFX** to toggle sound on the title or pause screen. **FIRE DRAG** switches between **LOOK** (the default) and **FIXED**. Fixed stops the finger holding FIRE from turning the camera, but another finger can still drag on the right to look. The setting is saved on the device and doesn't affect mouse controls.
 
 - **Score:** Three hits break a drone for 100 points. Break another within four seconds to earn 200, then 300, up to **500 per drone**.
 - **Charge:** Release the pulse control to recharge. Empty the meter and the gauntlet locks briefly while it recharges.

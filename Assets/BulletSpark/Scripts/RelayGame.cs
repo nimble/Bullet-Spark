@@ -17,6 +17,7 @@ namespace BulletSpark
         };
         const int DeckMask = 1 << 0;
         const string BestKey = "relay.best.v1";
+        const string FireDragKey = "relay.fireDragLooks.v1";
 
         sealed class Drone
         {
@@ -47,7 +48,7 @@ namespace BulletSpark
         Frame frame;
         Phase phase;
         Material originalSky;
-        bool sound;
+        bool sound, fireDragLooks;
         int best, sensitivity, points, sparkIndex;
         float yaw, pitch, step, elapsed, hit, hurt, popup, flash;
         Vector3 velocity;
@@ -88,6 +89,7 @@ namespace BulletSpark
             best = PlayerPrefs.GetInt(BestKey,0);
             sensitivity = Mathf.Clamp(PlayerPrefs.GetInt("relay.look",100),50,200);
             sound = PlayerPrefs.GetInt("relay.sound",1) != 0;
+            fireDragLooks = PlayerPrefs.GetInt(FireDragKey,1) != 0;
             frame = ViewFrame();
             controls = new DeckControls();
             hud = new PulseHud();
@@ -227,7 +229,7 @@ namespace BulletSpark
         void Update()
         {
             frame = ViewFrame();
-            var action = controls.Read(frame, phase == Phase.Playing);
+            var action = controls.Read(frame, phase == Phase.Playing, fireDragLooks);
             if (action != Command.None)
             {
                 switch (action)
@@ -246,6 +248,12 @@ namespace BulletSpark
                     case Command.Sound:
                         sound = !sound;
                         PlayerPrefs.SetInt("relay.sound", sound ? 1 : 0);
+                        Play(ping);
+                        break;
+                    case Command.FireDrag:
+                        fireDragLooks = !fireDragLooks;
+                        PlayerPrefs.SetInt(FireDragKey,fireDragLooks ? 1 : 0);
+                        PlayerPrefs.Save();
                         Play(ping);
                         break;
                 }
@@ -412,7 +420,7 @@ namespace BulletSpark
 
         void OnEnable() => UnityEngine.InputSystem.EnhancedTouch.EnhancedTouchSupport.Enable();
         void OnDisable() => UnityEngine.InputSystem.EnhancedTouch.EnhancedTouchSupport.Disable();
-        void OnGUI() => hud?.Paint(frame,phase,run,controls,best,sensitivity,sound,hit,hurt,points,popup);
+        void OnGUI() => hud?.Paint(frame,phase,run,controls,best,sensitivity,sound,fireDragLooks,hit,hurt,points,popup);
         void OnApplicationFocus(bool focused)
         {
             if (!focused && phase==Phase.Playing) SetPhase(Phase.Paused);
